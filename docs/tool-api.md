@@ -52,7 +52,7 @@ about smolbox changes.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| `cmd` | string | yes | The shell command, as a single string. Passed to `sh -c`, so pipes, redirection, globs, quoting, and `&&` all work. |
+| `cmd` | string | yes | The shell command, as a single string. Passed to `bash -c`, so pipes, redirection, globs, quoting, and `&&` all work. |
 | `cwd` | string | no | Directory to run this command in. Defaults to the session's current directory, which carries over from earlier calls. |
 | `env` | object of string | no | Environment variables for this command only. |
 | `stdin` | string, base64 | no | Bytes to feed to the command's standard input. |

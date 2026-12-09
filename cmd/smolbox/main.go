@@ -31,6 +31,10 @@ flags:
   --timeout-ms <ms>   per-command timeout (exec only; 0 = none)
   --env <K=V>         environment for the command (exec only; repeatable)
   --cwd <dir>         working directory for the command (exec only)
+
+environment:
+  SMOLBOX_CACHE_DIR   wazero compilation cache (default: the user cache dir's
+                      smolbox/wazero; "off" disables it)
 `
 
 // multiFlag is a repeatable flag: each occurrence appends a value, so both
@@ -89,6 +93,7 @@ func cmdExec(args []string) int {
 	sess, err := vm.Boot(context.Background(), vm.Options{
 		WasmPath: defaultWasmPath(),
 		Mounts:   toMounts(mounts),
+		CacheDir: defaultCacheDir(),
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "smolbox: %v\n", err)
@@ -156,6 +161,7 @@ func cmdRepl(args []string) int {
 	sess, err := vm.Boot(context.Background(), vm.Options{
 		WasmPath: defaultWasmPath(),
 		Mounts:   toMounts(mounts),
+		CacheDir: defaultCacheDir(),
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "smolbox: %v\n", err)
@@ -219,6 +225,23 @@ func toMounts(dirs []string) []hostfs.Mount {
 
 // defaultWasmPath prefers dist/smolbox.wasm beside the repo, then relative to
 // the executable (for `make build` installs), then the bare repo-relative name.
+// defaultCacheDir is where wazero keeps its compiled module, so only the first
+// boot after a new smolbox.wasm pays the compile. SMOLBOX_CACHE_DIR overrides
+// it; set it to "off" to compile on every boot.
+func defaultCacheDir() string {
+	if d := os.Getenv("SMOLBOX_CACHE_DIR"); d != "" {
+		if d == "off" {
+			return ""
+		}
+		return d
+	}
+	d, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(d, "smolbox", "wazero")
+}
+
 func defaultWasmPath() string {
 	if _, err := os.Stat("dist/smolbox.wasm"); err == nil {
 		return "dist/smolbox.wasm"

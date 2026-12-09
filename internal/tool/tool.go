@@ -33,7 +33,7 @@ The VM is a persistent sandbox. The working directory and anything written to /t
 
 The user's folder is mounted read-only at /mnt/host. You can list, read, and search it; writes to it fail with EROFS. Nothing else in the VM touches the user's machine, so use /tmp freely for scratch work.
 
-The command is interpreted by sh -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.`
+The command is interpreted by bash -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.`
 
 // Definition is the runtime-neutral tool definition. Marshal it through
 // Anthropic or OpenAI rather than directly: the two function-calling dialects
@@ -88,7 +88,7 @@ func (d Definition) OpenAI() OpenAITool {
 var requestDocs = map[string]string{
 	"op": "The operation to perform: `exec` runs `cmd`, `ping` and `info` are health checks, " +
 		"and `shutdown` ends the session. Callers of the tool do not set this — " + Name + " always sends `exec`.",
-	"cmd": "The shell command to run, as a single string. It is passed to `sh -c`, " +
+	"cmd": "The shell command to run, as a single string. It is passed to `bash -c`, " +
 		"so pipes, redirection, globs, quoting, and `&&` all work.",
 	"cwd": "Directory to run this command in. Defaults to the session's current directory, " +
 		"which carries over from earlier calls.",

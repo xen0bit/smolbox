@@ -92,7 +92,7 @@ tuning is needed.
 ```go
 type Request struct {
     Op        string            `json:"op"`   // "exec" | "ping" | "info" | "shutdown"
-    Cmd       string            `json:"cmd"`  // passed to sh -c
+    Cmd       string            `json:"cmd"`  // passed to bash -c (sh -c without bash)
     Cwd       string            `json:"cwd,omitempty"`
     Env       map[string]string `json:"env,omitempty"`
     Stdin     []byte            `json:"stdin,omitempty"`
@@ -119,7 +119,7 @@ that is what makes the session stateful.
 
 **Implementation notes (M2).** The agent tracks the session cwd itself: it `os.Chdir`s to the current
 cwd before spawning (so the child inherits it — no shell-quoting of paths), wraps the user command as
-`sh -c '<cmd>; rc=$?; pwd >&3; exit $rc'`, and reads the child's final cwd off an `ExtraFiles` fd-3
+`bash -c '<cmd>; rc=$?; pwd >&3; exit $rc'` (`sh -c` in an image without bash), and reads the child's final cwd off an `ExtraFiles` fd-3
 pipe. A command ending in `exit`/`exec` skips the `pwd`, so cwd is left unchanged (best-effort).
 **Environment is per-request only** (decided at M2): `Request.Env` is merged over the agent's env with
 overridden keys stripped first so the overlay wins (execve env duplicates resolve to the child libc's
