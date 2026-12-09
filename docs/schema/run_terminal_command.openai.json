@@ -2,7 +2,7 @@
   "type": "function",
   "function": {
     "name": "run_terminal_command",
-    "description": "Run a shell command inside the smolbox Linux VM and return its exit code, stdout, and stderr.\n\nThe VM is a persistent sandbox. The working directory and anything written to /tmp survive between calls, so you can cd into a directory once and keep working there, or build up intermediate files across several calls.\n\nThe user's folder is mounted read-only at /mnt/host. You can list, read, and search it; writes to it fail with EROFS. Nothing else in the VM touches the user's machine, so use /tmp freely for scratch work.\n\nThe command is interpreted by sh -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.",
+    "description": "Run a shell command inside the smolbox Linux VM and return its exit code, stdout, and stderr.\n\nThe VM is a persistent sandbox. The working directory and anything written to /tmp survive between calls, so you can cd into a directory once and keep working there, or build up intermediate files across several calls.\n\nThe user's folder is mounted read-only at /mnt/host. You can list, read, and search it; writes to it fail with EROFS. Nothing else in the VM touches the user's machine, so use /tmp freely for scratch work.\n\nThe command is interpreted by bash -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.",
     "parameters": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "run_terminal_command arguments",
@@ -10,7 +10,7 @@
       "properties": {
         "cmd": {
           "type": "string",
-          "description": "The shell command to run, as a single string. It is passed to `sh -c`, so pipes, redirection, globs, quoting, and `&&` all work."
+          "description": "The shell command to run, as a single string. It is passed to `bash -c`, so pipes, redirection, globs, quoting, and `&&` all work."
         },
         "cwd": {
           "type": "string",

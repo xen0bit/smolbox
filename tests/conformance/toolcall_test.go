@@ -56,7 +56,7 @@ var script = []toolStep{
 		want:   "exit_code: 1\n\n(no output)\n",
 	},
 	{
-		// The group redirect swallows sh's own "can't create" message: the
+		// The group redirect swallows the shell's own error message: the
 		// wording is the shell's, and the conformance table already pins the
 		// enforcement. What matters here is that the model sees the refusal.
 		intent: "the mount is read-only, and the refusal is visible",

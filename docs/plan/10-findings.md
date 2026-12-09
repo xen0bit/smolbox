@@ -1849,3 +1849,22 @@ engine's chat API clamps the reply first, but the forward pass we drive did not.
 pass no `maxLength` and get the engine's default of 8192, so an 8192-token prompt with a 2048-token
 reply would have thrown there. `KernelEngine.stream` now clamps `max_new_tokens` to the room the
 cache has left.
+
+### 10.35 Commands run in bash, and the CLI caches wazero's compile (2026-12-08)
+
+Both changes were made in dbox, which vendors this VM, and are merged back here.
+
+**bash instead of busybox ash.** The image now installs `bash` (5.2.37), and smolagentd runs each
+command with `bash -c`, falling back to `sh -c` when bash is missing. Models write bash: arrays,
+`[[ ]]`, `<(...)`. Under ash those fail with errors that look like the model's mistake. The tool
+description (Go and TS), the generated schemas and `docs/tool-api.md` now say `bash -c`. One
+conformance case and one e2e assertion matched ash's wording for a refused write ("can't create").
+bash reports `bash: line 1: /mnt/host/hello.txt: Invalid argument`, so both now match the errno
+text, which both shells print. `dist/smolbox.wasm` grew from 152.7 MB to 153.7 MB. `make lint test
+test-web test-integration test-conformance test-e2e` all pass on the rebuilt image.
+
+**Compilation cache.** `vm.Options.CacheDir` turns on wazero's on-disk compilation cache. It is
+optional, and empty keeps the old behaviour. `cmd/smolbox` uses the user cache dir's
+`smolbox/wazero` by default. `SMOLBOX_CACHE_DIR` overrides that path, and `off` disables the
+cache. On this machine `smolbox exec` (boot plus one command) took 4.8 s cold and 3.6 s warm, with a
+23 MB cache. The tests still boot without it. The browser is not affected.

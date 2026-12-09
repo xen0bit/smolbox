@@ -19,7 +19,7 @@ The VM is a persistent sandbox. The working directory and anything written to /t
 
 The user's folder is mounted read-only at /mnt/host. You can list, read, and search it; writes to it fail with EROFS. Nothing else in the VM touches the user's machine, so use /tmp freely for scratch work.
 
-The command is interpreted by sh -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.`;
+The command is interpreted by bash -c, so pipes, redirection, globs, quoting, and && all work. There is no network access. Prefer one focused command per call and read its output before choosing the next one.`;
 
 /** A JSON Schema node, in the subset the wire types need. */
 export interface Schema {
@@ -47,7 +47,7 @@ export const inputSchema: Schema = {
     cmd: {
       type: "string",
       description:
-        "The shell command to run, as a single string. It is passed to `sh -c`, so pipes, redirection, globs, quoting, and `&&` all work.",
+        "The shell command to run, as a single string. It is passed to `bash -c`, so pipes, redirection, globs, quoting, and `&&` all work.",
     },
     cwd: {
       type: "string",

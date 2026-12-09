@@ -36,6 +36,9 @@ type Options struct {
 	WasmPath    string
 	Mounts      []hostfs.Mount
 	BootTimeout time.Duration
+	// CacheDir, when set, holds wazero's on-disk compilation cache so the
+	// 150 MB module is compiled once rather than on every boot.
+	CacheDir string
 }
 
 // Session is one booted VM: a mutex-serialized request/response channel over
@@ -82,7 +85,16 @@ func Boot(ctx context.Context, opts Options) (*Session, error) {
 	}
 
 	ctx, cancel := context.WithCancel(ctx)
-	r := wazero.NewRuntime(ctx)
+	rc := wazero.NewRuntimeConfig()
+	if opts.CacheDir != "" {
+		cache, err := wazero.NewCompilationCacheWithDir(opts.CacheDir)
+		if err != nil {
+			cancel()
+			return nil, fmt.Errorf("vm: compilation cache %s: %w", opts.CacheDir, err)
+		}
+		rc = rc.WithCompilationCache(cache)
+	}
+	r := wazero.NewRuntimeWithConfig(ctx, rc)
 	cleanup := func() {
 		cancel()
 		_ = r.Close(ctx)

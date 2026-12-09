@@ -8,6 +8,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" \
         -o /smolagentd ./guest/smolagentd
 
 FROM alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d
+# bash is the shell smolagentd runs commands in: models write bash (arrays,
+# [[ ]], <(...)), and under busybox ash those fail in confusing ways.
 # ripgrep and tree are here for the Antares agent, not for general polish: its
 # system prompt advertises `rg` and `tree` by name, and its trained policy spends
 # ~52% of its tool calls on search (PLAN §11.1.16). A model reaching for a
@@ -19,7 +21,7 @@ FROM alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d650
 # parts of the stdlib that exist to build or document Python rather than to run
 # it. __pycache__ stays: recompiling the stdlib on every invocation costs far
 # more inside an emulated x86 than the 5.3 MiB it would save (PLAN §10.24).
-RUN apk add --no-cache coreutils findutils grep ripgrep tree python3 \
+RUN apk add --no-cache bash coreutils findutils grep ripgrep tree python3 \
  && cd /usr/lib/python3.12 \
  && rm -rf ensurepip lib2to3 pydoc_data idlelib turtledemo test */test */tests
 COPY --from=agent /smolagentd /sbin/smolagentd

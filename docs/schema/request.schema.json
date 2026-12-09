@@ -9,7 +9,7 @@
     },
     "cmd": {
       "type": "string",
-      "description": "The shell command to run, as a single string. It is passed to `sh -c`, so pipes, redirection, globs, quoting, and `&&` all work."
+      "description": "The shell command to run, as a single string. It is passed to `bash -c`, so pipes, redirection, globs, quoting, and `&&` all work."
     },
     "cwd": {
       "type": "string",

@@ -179,7 +179,7 @@ test.describe("agent chat loop", () => {
     const events = await send(page, "try writing");
     const toolEnd = events.find((e) => e.kind === "tool-end")!;
     expect(toolEnd.exitCode).not.toBe(0);
-    expect(toolEnd.rendered).toContain("can't create");
+    expect(toolEnd.rendered).toContain("Invalid argument");
   });
 
   // M11: a tool the user invented, executed against the real guest. The model

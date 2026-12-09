@@ -83,7 +83,7 @@ type Caps struct {
 // calls, while Env is per-request only (guest-side `export` does not carry).
 type Request struct {
 	Op        string            `json:"op"`
-	Cmd       string            `json:"cmd,omitempty"` // passed to `sh -c` by the exec op
+	Cmd       string            `json:"cmd,omitempty"` // passed to `bash -c` by the exec op
 	Cwd       string            `json:"cwd,omitempty"`
 	Env       map[string]string `json:"env,omitempty"`
 	Stdin     []byte            `json:"stdin,omitempty"`
